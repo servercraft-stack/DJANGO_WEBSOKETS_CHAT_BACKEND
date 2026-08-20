@@ -17,6 +17,7 @@ interface AuthState {
     password: string;
     password_confirm: string;
   }) => Promise<void>;
+  verifyOTP: (email: string, otp: string) => Promise<void>;
   logout: () => Promise<void>;
   updateProfile: (payload: {
     first_name?: string;
@@ -61,6 +62,23 @@ export const useAuthStore = create<AuthState>((set) => ({
     } catch (err: unknown) {
       const data = (err as { response?: { data?: Record<string, string> } })?.response?.data;
       const msg = data ? Object.values(data).flat().join(' ') : 'Registration failed';
+      set({ error: msg, isLoading: false });
+      throw err;
+    }
+  },
+
+  verifyOTP: async (email, otp) => {
+    set({ isLoading: true, error: null });
+    try {
+      const res = await authAPI.verifyOTP(email, otp);
+      const tokens = { access: res.data.tokens.access, refresh: res.data.tokens.refresh };
+      const user = res.data.user;
+      localStorage.setItem('auth_tokens', JSON.stringify(tokens));
+      localStorage.setItem('auth_user', JSON.stringify(user));
+      set({ user, tokens, isAuthenticated: true, isLoading: false });
+    } catch (err: unknown) {
+      const data = (err as { response?: { data?: Record<string, string> } })?.response?.data;
+      const msg = data ? Object.values(data).flat().join(' ') : 'OTP verification failed';
       set({ error: msg, isLoading: false });
       throw err;
     }
