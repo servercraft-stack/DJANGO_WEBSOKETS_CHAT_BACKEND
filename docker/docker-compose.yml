@@ -1,0 +1,95 @@
+version: '3.9'
+
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: chatapp_backend
+    restart: always
+    command: daphne -b 0.0.0.0 -p 8000 core.asgi:application
+    volumes:
+      - ..:/app
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+    ports:
+      - "8000:8000"
+    environment:
+      - DJANGO_SETTINGS_MODULE=core.settings.production
+      - DJANGO_SECRET_KEY=production-django-secret-key-change-this-now
+      - DJANGO_DEBUG=False
+      - DJANGO_ALLOWED_HOSTS=*
+      - DATABASE_URL=postgres://postgres:postgres@db:5432/chatapp_db
+      - REDIS_URL=redis://redis:6379/0
+      - CHANNEL_LAYER_REDIS_URL=redis://redis:6379/1
+      - PRESENCE_REDIS_URL=redis://redis:6379/2
+      - CELERY_BROKER_URL=redis://redis:6379/3
+      - CELERY_RESULT_BACKEND=redis://redis:6379/4
+    depends_on:
+      - db
+      - redis
+
+  celery_worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: chatapp_celery_worker
+    restart: always
+    command: celery -A core worker -l info --concurrency=4
+    volumes:
+      - ..:/app
+      - media_volume:/app/media
+    environment:
+      - DJANGO_SETTINGS_MODULE=core.settings.production
+      - DATABASE_URL=postgres://postgres:postgres@db:5432/chatapp_db
+      - REDIS_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://redis:6379/3
+      - CELERY_RESULT_BACKEND=redis://redis:6379/4
+    depends_on:
+      - db
+      - redis
+
+  celery_beat:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: chatapp_celery_beat
+    restart: always
+    command: celery -A core beat -l info
+    volumes:
+      - ..:/app
+    environment:
+      - DJANGO_SETTINGS_MODULE=core.settings.production
+      - DATABASE_URL=postgres://postgres:postgres@db:5432/chatapp_db
+      - CELERY_BROKER_URL=redis://redis:6379/3
+    depends_on:
+      - db
+      - redis
+
+  db:
+    image: postgres:16-alpine
+    container_name: chatapp_postgres
+    restart: always
+    environment:
+      - POSTGRES_DB=chatapp_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    container_name: chatapp_redis
+    restart: always
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+
+volumes:
+  postgres_data:
+  redis_data:
+  static_volume:
+  media_volume:

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { User, AuthTokens } from '../api/types';
 import { authAPI } from '../api/client';
+import { registerPushSubscription, unregisterPushSubscription } from '../utils/pushNotifications';
 
 interface AuthState {
   user: User | null;
@@ -45,6 +46,8 @@ export const useAuthStore = create<AuthState>((set) => ({
       localStorage.setItem('auth_tokens', JSON.stringify(tokens));
       localStorage.setItem('auth_user', JSON.stringify(user));
       set({ user, tokens, isAuthenticated: true, isLoading: false });
+      // Register push subscription after successful login
+      registerPushSubscription().catch(() => {});
     } catch (err: unknown) {
       const msg =
         (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ||
@@ -85,6 +88,8 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   logout: async () => {
+    // Unregister push subscription before logout
+    unregisterPushSubscription().catch(() => {});
     const stored = localStorage.getItem('auth_tokens');
     if (stored) {
       const tokens = JSON.parse(stored);
@@ -122,6 +127,8 @@ export const useAuthStore = create<AuthState>((set) => ({
         user: JSON.parse(storedUser),
         isAuthenticated: true,
       });
+      // Re-register push subscription on page refresh
+      registerPushSubscription().catch(() => {});
     }
   },
 

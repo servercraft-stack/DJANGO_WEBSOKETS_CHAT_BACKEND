@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Friend Request</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f7f9fb; font-family: 'Inter', sans-serif;">
+    <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f7f9fb; padding: 40px 20px;">
+        <tr>
+            <td align="center">
+                <table width="480" cellpadding="0" cellspacing="0" style="background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+                    <!-- Header -->
+                    <tr>
+                        <td style="background-color: #182442; padding: 32px 40px; text-align: center;">
+                            <h1 style="color: #ffffff; font-size: 24px; font-weight: 600; margin: 0;">Streams</h1>
+                        </td>
+                    </tr>
+                    <!-- Body -->
+                    <tr>
+                        <td style="padding: 40px;">
+                            <h2 style="color: #191c1e; font-size: 20px; font-weight: 600; margin: 0 0 16px 0;">
+                                New Friend Request
+                            </h2>
+                            <p style="color: #45464e; font-size: 14px; line-height: 24px; margin: 0 0 24px 0;">
+                                Hi <strong>{{ recipient_name }}</strong>,
+                            </p>
+                            <p style="color: #45464e; font-size: 14px; line-height: 24px; margin: 0 0 24px 0;">
+                                <strong>{{ sender_name }}</strong> ({{ sender_email }}) wants to be your friend on Streams!
+                            </p>
+                            <p style="color: #45464e; font-size: 14px; line-height: 24px; margin: 0 0 32px 0;">
+                                Log in to accept or decline this request.
+                            </p>
+                            <!-- Button -->
+                            <table cellpadding="0" cellspacing="0" style="margin: 0 auto;">
+                                <tr>
+                                    <td style="background-color: #182442; border-radius: 8px;">
+                                        <a href="{{ app_url }}" style="display: inline-block; padding: 12px 32px; color: #ffffff; font-size: 14px; font-weight: 600; text-decoration: none;">
+                                            View Request
+                                        </a>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <!-- Footer -->
+                    <tr>
+                        <td style="padding: 24px 40px; border-top: 1px solid #e0e3e5; text-align: center;">
+                            <p style="color: #75777e; font-size: 12px; line-height: 18px; margin: 0;">
+                                You received this email because someone sent you a friend request on Streams.
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
